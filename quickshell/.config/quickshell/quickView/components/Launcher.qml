@@ -8,8 +8,10 @@ Rectangle {
 
     property bool typing: inputField.text.trim().length > 0
     property bool wallpaperMode: inputField.text.trim().toLowerCase().startsWith("/wall")
+    property bool calcMode: inputField.text.trim().toLowerCase().startsWith("/calc")
+    property string calcExpression: calcMode ? inputField.text.trim().slice(5).trim() : ""
     property string searchQuery: inputField.text
-    
+
     onWallpaperModeChanged: {
         if (wallpaperMode){
             Quickshell.execDetached(["quickshell", "-c", "hyprquickpaper", "-n"])
@@ -82,12 +84,22 @@ Rectangle {
             }
             // Ctrl + W (Auto-fill wallpaper mode)
             else if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_W) {
-                inputField.text = "/wall " 
+                inputField.text = "/wall "
+                event.accepted = true
+            }
+            // Ctrl + C (Auto-fill calc mode)
+            else if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_C) {
+                inputField.text = "/calc "
                 event.accepted = true
             }
             // Enter / Return
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                appMenu.launchSelected()
+                if (launcher.calcMode) {
+                    calcMenu.copyResult()
+                    inputField.clear()
+                } else {
+                    appMenu.launchSelected()
+                }
                 event.accepted = true
                 main.isOpen = false
             }
@@ -129,14 +141,25 @@ Rectangle {
 
         Item {
             id: menuContent
-            width: launcher.wallpaperMode ? main.width : 400 
-            height: launcher.wallpaperMode ? wallMenu.height : appMenu.height
+            width: launcher.wallpaperMode ? main.width : 400
+            // height: launcher.wallpaperMode ? wallMenu.height : appMenu.height
+            height: {
+                if (launcher.wallpaperMode) return wallMenu.height
+                if (launcher.calcMode) return calcMenu.height
+                return appMenu.height
+            }
 
             Apps {
                 id: appMenu
                 width: parent.width
                 visible: launcher.typing && !launcher.wallpaperMode
                 searchQuery: launcher.searchQuery
+            }
+            Calculator {
+                id: calcMenu
+                width: parent.width
+                visible: launcher.typing && launcher.calcMode
+                expression: launcher.calcExpression
             }
 
             Wallpaper {
