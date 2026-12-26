@@ -16,6 +16,7 @@ path=(
     $HOME/.local/bin
     /opt/cuda/bin
     $path
+    $HOME/surjo/apps/
 )
 export PATH
 
@@ -133,3 +134,4 @@ eval "$(direnv hook zsh)"
 # Vite+ bin (https://viteplus.dev)
 . "$HOME/.vite-plus/env"
 # zprof
+[ -s "/home/randomguy/.jabba/jabba.sh" ] && source "/home/randomguy/.jabba/jabba.sh"
