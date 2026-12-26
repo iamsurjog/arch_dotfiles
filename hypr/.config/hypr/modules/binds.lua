@@ -13,13 +13,35 @@ function debug()
     local current = hl.get_active_workspace()
     local current_special = hl.get_active_special_workspace()
     if current_special then
-        hl.dispatch(hl.dsp.exec_cmd("notify-send " .. current_special.config_name))
+        if current_special.name ~= "special:special" then
+            hl.dispatch(hl.dsp.exec_cmd("notify-send " .. current_special.name))
+        end
     else
-        hl.dispatch(hl.dsp.exec_cmd("notify-send " .. current.config_name))
+        hl.dispatch(hl.dsp.exec_cmd("notify-send name" .. current.name))
     end
 end
 
+function debug2()
+    local current = hl.get_active_workspace()
+    local current_special = hl.get_active_special_workspace()
+    if current_special then
+        if current_special.name ~= "special:special" then
+            hl.dispatch(hl.dsp.exec_cmd("notify-send \'Before: " .. current_special.name .. "\'"))
+        end
+    else
+        hl.dispatch(hl.dsp.exec_cmd("notify-send \'Before: " .. current.name .. "\' "))
+    end
+end
 function CloseSpecialWorkspace()
+    local current = hl.get_active_special_workspace()
+    if current then
+        local name = current.addressable_name:gsub("^special:", "")
+        hl.dispatch(hl.dsp.workspace.toggle_special(name))
+    end
+end
+
+function CloseSpecialWorkspace2()
+    -- debug2()
     local current = hl.get_active_special_workspace()
     if current then
         hl.dispatch(hl.dsp.workspace.toggle_special(current))
@@ -56,7 +78,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("~/.config/rofi/scripts/folder_opener.sh"))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + CTRL + TAB", hl.dsp.exec_cmd("pkill rofi || " .. menu), {  })
+hl.bind(mainMod .. " + CTRL + TAB", hl.dsp.exec_cmd("pkill rofi || " .. menu), {})
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("/home/randomguy/.scripts/wayclick/wayclick.sh"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/rofi/scripts/theme_selector.sh"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/random_wallpaper.sh"))
@@ -76,8 +98,8 @@ hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "down" }))
 
-hl.bind(mainMod .. " + TAB", function ()
-    hl.dispatch( hl.dsp.focus({ workspace = "previous" }) )
+hl.bind(mainMod .. " + TAB", function()
+    hl.dispatch(hl.dsp.focus({ workspace = "previous" }))
     CloseSpecialWorkspace()
 end)
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("hyprlock"))
@@ -157,16 +179,18 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"),
+    { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
+    { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
     { locked = true, repeating = true })
 -- hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"),
     { locked = true, repeating = true })
-hl.bind("Prior", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
-hl.bind("Next", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
+hl.bind(mainMod .. " + XF86AudioRaiseVolume", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
+hl.bind(mainMod .. " + XF86AudioLowerVolume", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("pkill rofi || rofi -show calc"), { locked = true, repeating = true })
 
 -- Requires playerctl
@@ -186,7 +210,7 @@ hl.bind(mainMod .. " + SHIFT + V",
     hl.dsp.exec_cmd("cliphist list | rofi -dmenu -no-show-icons false | cliphist decode | wl-copy"))
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("rofimoji -a copy"))
 hl.bind(mainMod .. " + CTRL + SHIFT + C", hl.dsp.exec_cmd("hyprpicker | wl-copy"))
-hl.bind("SUPER_L", hl.dsp.exec_cmd("qs ipc -c quickView call quickView toggle"), {release = true})
+hl.bind("SUPER_L", hl.dsp.exec_cmd("qs ipc -c quickView call quickView toggle"), { release = true })
 -- hl.bind(mainMod .. " + CTRL + TAB", hl.dsp.exec_cmd("qs ipc -c quickshell-overview call overview toggle"))
 
 -- TODO: thgese binds
