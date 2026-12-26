@@ -102,7 +102,7 @@ hl.bind(mainMod .. " + TAB", function()
     hl.dispatch(hl.dsp.focus({ workspace = "previous" }))
     CloseSpecialWorkspace()
 end)
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("quickshell -c lockscreen"))
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do

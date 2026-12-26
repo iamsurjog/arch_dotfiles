@@ -113,6 +113,9 @@ cavabg.template = "colors-cavabg.toml"
 cavabg.target = "~/.config/cava-bg/config.toml"
 
 
+lockscreen.template = 'colors-sidebar.json'
+lockscreen.target = '~/.config/quickshell/lockscreen/colors.json'
+
 quickView.template = 'colors-sidebar.json'
 quickView.target = '~/.config/quickshell/quickView/colors.json'
 
